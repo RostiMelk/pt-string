@@ -7,7 +7,7 @@ A single line portable text input.
 ![Screenshot](./assets/screenshot-dark.png#gh-dark-mode-only)
 ![Screenshot](./assets/screenshot-light.png#gh-light-mode-only)
 
-> This is a **Sanity Studio v3** plugin.
+> This is a **Sanity Studio v6 and v7** plugin.
 
 ## Installation
 

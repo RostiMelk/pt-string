@@ -1,33 +1,42 @@
 import {
+  BlockDecoratorRenderProps,
   EditorChange,
   OnPasteResult,
   PasteData,
+  type Patch,
   PortableTextEditable,
   PortableTextEditor,
+  type PortableTextEditorProps,
   RenderDecoratorFunction,
   RenderPlaceholderFunction,
 } from '@portabletext/editor'
-import {htmlToBlocks, randomKey} from '@sanity/block-tools'
+import {htmlToBlocks, randomKey} from '@portabletext/block-tools'
 import {Box, Card, Flex, ThemeProvider, useToast} from '@sanity/ui'
-import {useCallback, useState, type ReactNode} from 'react'
+import {useCallback, useState, type ComponentType, type ReactNode} from 'react'
 import {
   ArrayDefinition,
   BlockDefinition,
-  ChangeIndicator,
   PortableTextChild,
   TypedObject,
   type PortableTextBlock,
   type PortableTextInputProps,
   type PortableTextSpan,
 } from 'sanity'
+import {
+  ChangeIndicator,
+  SANITY_PATCH_TYPE,
+} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy'
 import styled from 'styled-components'
 import {Toolbar} from './Toolbar'
 import {decoratorMap} from './decoratorMap'
 import {ptStringType} from './schema'
 import {PtStringOptions} from './types'
-import {toFormPatches} from './utils'
 
 const EMPTY_ARRAY: [] = []
+
+function toFormPatches(patches: any) {
+  return patches.map((p: Patch) => ({...p, patchType: SANITY_PATCH_TYPE}))
+}
 
 const InputWrapper = styled(Card)`
   position: relative;
@@ -194,7 +203,9 @@ export function InputComponent({
 
   const renderDecorator: RenderDecoratorFunction = useCallback(
     (props) => {
-      const CustomDecoratorComponent = props.schemaType.component
+      const CustomDecoratorComponent = (
+        props.schemaType as {component?: ComponentType<BlockDecoratorRenderProps>}
+      ).component
       if (CustomDecoratorComponent) return <CustomDecoratorComponent {...props} />
       return (decoratorMap.get(props.value) ?? ((props) => props.children))(props)
     },
@@ -212,7 +223,7 @@ export function InputComponent({
         <PortableTextEditor
           onChange={handleEditorChange}
           readOnly={isOffline || readOnly}
-          schemaType={schema}
+          schemaType={schema as PortableTextEditorProps['schemaType']}
           value={value}
         >
           <InputWrapper
