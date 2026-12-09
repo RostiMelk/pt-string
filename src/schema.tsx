@@ -1,6 +1,19 @@
+import {type ComponentProps, lazy, Suspense} from 'react'
 import {type ArrayDefinition, defineType} from 'sanity'
-import {InputComponent} from './InputComponent'
 import {PtStringOptions} from './types'
+
+const LazyInputComponent = lazy(() =>
+  import('./InputComponent').then((module) => ({default: module.InputComponent})),
+)
+
+function InputComponent(props: ComponentProps<typeof LazyInputComponent>) {
+  return (
+    <Suspense fallback={null}>
+      <LazyInputComponent {...props} />
+    </Suspense>
+  )
+}
+
 /**
  * @public
  */
